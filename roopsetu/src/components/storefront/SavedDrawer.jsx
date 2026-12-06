@@ -145,25 +145,37 @@ export default function SavedDrawer() {
                     >
                       {p.title}
                     </h4>
-                    <p className="text-xs font-bold tabular-nums-lining text-charcoal mt-0.5">
-                      {formatINR(p.price)}
-                    </p>
+                    {Number(p.price) > 0 && (
+                      <p className="text-xs font-bold tabular-nums-lining text-charcoal mt-0.5">
+                        {formatINR(p.price)}
+                      </p>
+                    )}
                     <div className="flex flex-wrap items-center gap-2 mt-2">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          openAffiliateLink(
-                            p.primaryStore || 'Store',
-                            p.primaryUrl || '',
-                            p.title,
-                            showToast,
-                            p.id
-                          )
-                        }
-                        className="px-2.5 py-1 rounded-lg bg-wine hover:bg-wineHover text-white text-[11px] font-semibold"
-                      >
-                        Buy on {p.primaryStore || 'Store'} ↗
-                      </button>
+                      {p.primaryUrl ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            openAffiliateLink(
+                              p.primaryStore || 'Store',
+                              p.primaryUrl || '',
+                              p.title,
+                              showToast,
+                              p.id
+                            )
+                          }
+                          className="px-2.5 py-1 rounded-lg bg-wine hover:bg-wineHover text-white text-[11px] font-semibold"
+                        >
+                          Buy on {p.primaryStore || 'Store'} ↗
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => openEditorialFromSaved(p.id)}
+                          className="px-2.5 py-1 rounded-lg bg-wine hover:bg-wineHover text-white text-[11px] font-semibold"
+                        >
+                          View Look &rarr;
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => toggleCompareProduct(p.id)}

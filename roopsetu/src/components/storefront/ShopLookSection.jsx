@@ -28,6 +28,8 @@ export default function ShopLookSection({ lookSlides }) {
       brand: linked ? linked.brand : spot.brand,
       price: linked ? linked.price : spot.price,
       image: linked ? linked.image : spot.image,
+      description: spot.description || '',
+      whyBest: spot.whyBest || '',
       store: linked ? linked.primaryStore : spot.store || 'Store',
       buyUrl: linked ? linked.primaryUrl : spot.buyUrl,
     };
@@ -228,6 +230,17 @@ export default function ShopLookSection({ lookSlides }) {
                           </h3>
                         </div>
                       </div>
+
+                      {spot.description && (
+                        <p className="text-[11px] text-bodyInk/85 leading-relaxed">
+                          {spot.description}
+                        </p>
+                      )}
+                      {spot.whyBest && (
+                        <p className="text-[11px] font-medium text-wine bg-blush/60 rounded-lg px-2.5 py-1.5 leading-snug">
+                          ★ Best pick: {spot.whyBest}
+                        </p>
+                      )}
 
                       {(spot.productId || spot.buyUrl) && (
                         <div className="flex items-center gap-2 pt-1">

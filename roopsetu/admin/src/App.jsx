@@ -31,7 +31,8 @@ function isFormDirty(form) {
       form.articleHeadline.trim() ||
       form.introStory.trim() ||
       form.primaryUrl.trim() ||
-      (Array.isArray(form.gallery) && form.gallery.length > 0)
+      (Array.isArray(form.gallery) && form.gallery.length > 0) ||
+      (Array.isArray(form.lookProducts) && form.lookProducts.length > 0)
   );
 }
 
@@ -40,14 +41,16 @@ function productToFormState(p, asCopy = false) {
   const skipArr = Array.isArray(p.skipIf) ? p.skipIf : [p.skipIf].filter(Boolean);
 
   return {
+    articleType: p.articleType === 'lookbook' ? 'lookbook' : 'review',
     title: asCopy ? `${p.title || ''} (Copy)` : p.title || '',
     brand: p.brand || '',
     category: p.category || 'Facial & Skin',
-    price: p.price || '',
+    price: Number(p.price) > 0 ? p.price : '',
     bestFor: p.bestFor || '',
     imageData: p.image || '',
     imageUrlInput: p.image && p.image.startsWith('http') ? p.image : '',
     gallery: Array.isArray(p.gallery) ? p.gallery : [],
+    lookProducts: Array.isArray(p.lookProducts) ? p.lookProducts : [],
     tags: Array.isArray(p.tags) ? [...p.tags] : [],
     primaryStore: p.primaryStore || 'Amazon',
     primaryUrl: p.primaryUrl || '',

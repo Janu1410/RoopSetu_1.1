@@ -10,6 +10,8 @@ CREATE TABLE IF NOT EXISTS products (
   best_for TEXT NOT NULL,
   image TEXT NOT NULL,
   gallery_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  article_type TEXT NOT NULL DEFAULT 'review',
+  look_products_json JSONB NOT NULL DEFAULT '[]'::jsonb,
   tags_json JSONB NOT NULL DEFAULT '[]'::jsonb,
   article_headline TEXT NOT NULL,
   read_time TEXT NOT NULL,

@@ -34,7 +34,36 @@ function normalizeHotspot(spot, idx) {
     image: isSafeHttpOrUploadUrl(spot.image, { allowEmpty: true })
       ? String(spot.image || '').trim()
       : '',
+    description: String(spot.description || '').trim().slice(0, 280),
+    whyBest: String(spot.whyBest || '').trim().slice(0, 180),
     store: String(spot.store || '').trim().slice(0, 40),
+    buyUrl,
+  };
+}
+
+function normalizeLookProduct(item, idx) {
+  if (!item || typeof item !== 'object') return null;
+  const title = String(item.title || '').trim().slice(0, 140);
+  const productId = String(item.productId || '').replace(/[^a-zA-Z0-9_-]/g, '');
+  const buyUrl = String(item.buyUrl || '').trim();
+  const image = String(item.image || '').trim();
+  if (!title && !productId) return null;
+  if (buyUrl && !isSafeHttpOrUploadUrl(buyUrl, { allowEmpty: true })) {
+    return { invalidUrl: true };
+  }
+  if (image && !isSafeHttpOrUploadUrl(image, { allowEmpty: true })) {
+    return { invalidUrl: true };
+  }
+  return {
+    id: String(item.id || `look-${idx + 1}`).replace(/[^a-zA-Z0-9_-]/g, ''),
+    productId,
+    title,
+    brand: String(item.brand || '').trim().slice(0, 80),
+    role: String(item.role || '').trim().slice(0, 60),
+    image,
+    description: String(item.description || '').trim().slice(0, 320),
+    whyBest: String(item.whyBest || '').trim().slice(0, 220),
+    store: String(item.store || 'Store').trim().slice(0, 40),
     buyUrl,
   };
 }
@@ -72,6 +101,8 @@ function rowToProduct(row) {
     bestFor: row.best_for,
     image: row.image,
     gallery: parseJsonField(row.gallery_json, []),
+    articleType: row.article_type === 'lookbook' ? 'lookbook' : 'review',
+    lookProducts: parseJsonField(row.look_products_json, []),
     tags: parseJsonField(row.tags_json, []),
     articleHeadline: row.article_headline,
     readTime: row.read_time,
@@ -118,7 +149,9 @@ export function validateProductPayload(raw) {
   const title = String(raw.title || '').trim();
   const brand = String(raw.brand || '').trim();
   const category = String(raw.category || '').trim();
-  const price = Number(raw.price);
+  const price =
+    raw.price === '' || raw.price == null ? 0 : Number(raw.price);
+  const articleType = raw.articleType === 'lookbook' ? 'lookbook' : 'review';
   const articleHeadline = String(raw.articleHeadline || '').trim();
   const introStory = String(raw.introStory || '').trim();
   const howToUse = String(raw.howToUse || '').trim();
@@ -126,13 +159,20 @@ export function validateProductPayload(raw) {
   if (!title || !brand || !category) {
     return { error: 'Title, brand, and category are required' };
   }
-  if (!Number.isFinite(price) || price <= 0) {
-    return { error: 'Price must be a positive number' };
+  if (!Number.isFinite(price) || price < 0) {
+    return { error: 'Price must be 0 or a positive number' };
   }
-  if (!articleHeadline || !introStory || !howToUse) {
+  if (!articleHeadline || !introStory) {
+    return { error: 'Article headline and intro story are required' };
+  }
+  if (articleType === 'review' && !howToUse) {
     return { error: 'Article headline, intro story, and usage tip are required' };
   }
-  if (!isSafeHttpOrUploadUrl(raw.primaryUrl, { allowEmpty: false })) {
+  if (
+    !isSafeHttpOrUploadUrl(raw.primaryUrl, {
+      allowEmpty: articleType === 'lookbook',
+    })
+  ) {
     return { error: 'Primary store URL must be a valid http(s) URL' };
   }
   if (!isSafeHttpOrUploadUrl(raw.secondaryUrl, { allowEmpty: true })) {
@@ -153,6 +193,27 @@ export function validateProductPayload(raw) {
     }
   }
 
+  const lookProducts = [];
+  if (Array.isArray(raw.lookProducts)) {
+    for (let i = 0; i < raw.lookProducts.length && i < 16; i += 1) {
+      const normalized = normalizeLookProduct(raw.lookProducts[i], i);
+      if (normalized?.invalidUrl) {
+        return { error: 'Used product images and store URLs must be valid http(s) or upload paths' };
+      }
+      if (normalized) lookProducts.push(normalized);
+    }
+  }
+
+  if (
+    articleType === 'lookbook' &&
+    lookProducts.length === 0 &&
+    !String(raw.primaryUrl || '').trim()
+  ) {
+    return {
+      error: 'Add at least one used product (or a store URL) for a Recreate This Look article',
+    };
+  }
+
   const sanitized = {
     id: String(raw.id || `prod-${Date.now()}`).replace(/[^a-zA-Z0-9_-]/g, ''),
     category,
@@ -162,6 +223,8 @@ export function validateProductPayload(raw) {
     bestFor: String(raw.bestFor || 'Editor Pick').trim(),
     image: String(raw.image || '').trim(),
     gallery,
+    articleType,
+    lookProducts,
     tags: Array.isArray(raw.tags)
       ? raw.tags.map((t) => String(t).trim()).filter(Boolean)
       : [],
@@ -222,17 +285,19 @@ export function createCatalogStore(db) {
     const nowIso = new Date().toISOString();
     await db.execute(
       `INSERT INTO products (
-        id, category, title, brand, price, best_for, image, gallery_json, tags_json,
+        id, category, title, brand, price, best_for, image, gallery_json,
+        article_type, look_products_json, tags_json,
         article_headline, read_time, quick_verdict, intro_story,
         why_better_json, buy_if_json, skip_if_json, how_to_use,
         primary_store, primary_url, secondary_store, secondary_url,
         updated_at, sort_order, created_at
       ) VALUES (
-        $1, $2, $3, $4, $5, $6, $7, $8, $9,
-        $10, $11, $12, $13,
-        $14, $15, $16, $17,
-        $18, $19, $20, $21,
-        $22, $23, $24
+        $1, $2, $3, $4, $5, $6, $7, $8,
+        $9, $10, $11,
+        $12, $13, $14, $15,
+        $16, $17, $18, $19,
+        $20, $21, $22, $23,
+        $24, $25, $26
       )
       ON CONFLICT (id) DO UPDATE SET
         category = EXCLUDED.category,
@@ -242,6 +307,8 @@ export function createCatalogStore(db) {
         best_for = EXCLUDED.best_for,
         image = EXCLUDED.image,
         gallery_json = EXCLUDED.gallery_json,
+        article_type = EXCLUDED.article_type,
+        look_products_json = EXCLUDED.look_products_json,
         tags_json = EXCLUDED.tags_json,
         article_headline = EXCLUDED.article_headline,
         read_time = EXCLUDED.read_time,
@@ -265,6 +332,8 @@ export function createCatalogStore(db) {
         product.bestFor,
         product.image,
         JSON.stringify(product.gallery || []),
+        product.articleType || 'review',
+        JSON.stringify(product.lookProducts || []),
         JSON.stringify(product.tags),
         product.articleHeadline,
         product.readTime,
@@ -294,17 +363,19 @@ export function createCatalogStore(db) {
         const p = products[idx];
         await tx.execute(
           `INSERT INTO products (
-            id, category, title, brand, price, best_for, image, gallery_json, tags_json,
+            id, category, title, brand, price, best_for, image, gallery_json,
+            article_type, look_products_json, tags_json,
             article_headline, read_time, quick_verdict, intro_story,
             why_better_json, buy_if_json, skip_if_json, how_to_use,
             primary_store, primary_url, secondary_store, secondary_url,
             updated_at, sort_order, created_at
           ) VALUES (
-            $1, $2, $3, $4, $5, $6, $7, $8, $9,
-            $10, $11, $12, $13,
-            $14, $15, $16, $17,
-            $18, $19, $20, $21,
-            $22, $23, $24
+            $1, $2, $3, $4, $5, $6, $7, $8,
+            $9, $10, $11,
+            $12, $13, $14, $15,
+            $16, $17, $18, $19,
+            $20, $21, $22, $23,
+            $24, $25, $26
           )`,
           [
             p.id,
@@ -315,6 +386,8 @@ export function createCatalogStore(db) {
             p.bestFor,
             p.image,
             JSON.stringify(p.gallery || []),
+            p.articleType || 'review',
+            JSON.stringify(p.lookProducts || []),
             JSON.stringify(p.tags),
             p.articleHeadline,
             p.readTime,

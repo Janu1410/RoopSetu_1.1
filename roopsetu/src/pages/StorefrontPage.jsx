@@ -36,7 +36,8 @@ export default function StorefrontPage() {
 
       if (activeSubFilter && activeSubFilter !== defaultAllPill) {
         if (Object.prototype.hasOwnProperty.call(PRICE_LIMITS, activeSubFilter)) {
-          if (Number(p.price) > PRICE_LIMITS[activeSubFilter]) return false;
+          const pVal = Number(p.price);
+          if (pVal <= 0 || pVal > PRICE_LIMITS[activeSubFilter]) return false;
         } else {
           const tags = Array.isArray(p.tags) ? p.tags : [];
           if (!tags.includes(activeSubFilter)) return false;

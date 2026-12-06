@@ -89,9 +89,22 @@ export default function ProductCard({ product }) {
         </Link>
 
         <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-hairline/80">
-          <span className="text-[1.05rem] font-bold tabular-nums-lining text-charcoal">
-            {formatINR(product.price)}
-          </span>
+          {Number(product.price) > 0 ? (
+            <span className="text-[1.05rem] font-bold tabular-nums-lining text-charcoal">
+              {formatINR(product.price)}
+            </span>
+          ) : product.articleType === 'lookbook' &&
+            Array.isArray(product.lookProducts) &&
+            product.lookProducts.length > 0 ? (
+            <span className="text-[11px] font-semibold text-wine truncate">
+              Look &bull; {product.lookProducts.length}{' '}
+              {product.lookProducts.length === 1 ? 'item' : 'items'}
+            </span>
+          ) : (
+            <span className="text-[11px] font-medium text-muted truncate">
+              {product.category}
+            </span>
+          )}
           <button
             type="button"
             onClick={handleCompareClick}

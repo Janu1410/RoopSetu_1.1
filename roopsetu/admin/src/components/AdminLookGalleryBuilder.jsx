@@ -16,6 +16,8 @@ const EMPTY_PIN_DRAFT = {
   label: '',
   brand: '',
   price: '',
+  description: '',
+  whyBest: '',
   store: 'Nykaa',
   buyUrl: '',
 };
@@ -171,6 +173,8 @@ export default function AdminLookGalleryBuilder({ gallery, onChange }) {
         brand: selected.brand,
         price: selected.price,
         image: selected.image,
+        description: pinDraft.description.trim(),
+        whyBest: pinDraft.whyBest.trim(),
         store: selected.primaryStore,
         buyUrl: selected.primaryUrl,
       };
@@ -193,6 +197,8 @@ export default function AdminLookGalleryBuilder({ gallery, onChange }) {
         brand: pinDraft.brand.trim(),
         price: Number(pinDraft.price) || 0,
         image: '',
+        description: pinDraft.description.trim(),
+        whyBest: pinDraft.whyBest.trim(),
         store: pinDraft.store,
         buyUrl: cleanBuyUrl,
       };
@@ -497,7 +503,8 @@ export default function AdminLookGalleryBuilder({ gallery, onChange }) {
                         <option value="">Select a published product...</option>
                         {products.map((prod) => (
                           <option key={prod.id} value={prod.id}>
-                            {prod.brand} — {prod.title} (₹{prod.price})
+                            {prod.brand} — {prod.title}
+                            {Number(prod.price) > 0 ? ` (₹${prod.price})` : ''}
                           </option>
                         ))}
                       </select>
@@ -565,6 +572,27 @@ export default function AdminLookGalleryBuilder({ gallery, onChange }) {
                       </div>
                     </div>
                   )}
+
+                  <div className="space-y-2 pt-1">
+                    <input
+                      type="text"
+                      value={pinDraft.description}
+                      onChange={(e) =>
+                        setPinDraft((p) => ({ ...p, description: e.target.value }))
+                      }
+                      placeholder="1-line description (optional)"
+                      className="w-full px-3 py-1.5 text-xs bg-canvas border border-hairline rounded-xl"
+                    />
+                    <input
+                      type="text"
+                      value={pinDraft.whyBest}
+                      onChange={(e) =>
+                        setPinDraft((p) => ({ ...p, whyBest: e.target.value }))
+                      }
+                      placeholder="Why this is best (optional)"
+                      className="w-full px-3 py-1.5 text-xs bg-blush/35 border border-wine/20 rounded-xl"
+                    />
+                  </div>
 
                   <button
                     type="button"

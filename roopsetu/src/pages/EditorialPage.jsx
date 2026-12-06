@@ -6,6 +6,7 @@ import { useCatalog } from '../context/CatalogContext';
 import ProductCard from '../components/storefront/ProductCard';
 import EditorialGallery from '../components/storefront/EditorialGallery';
 import ShopLookSection from '../components/storefront/ShopLookSection';
+import RecreateLookArticle from '../components/storefront/RecreateLookArticle';
 import Footer from '../components/Footer';
 
 export default function EditorialPage() {
@@ -301,167 +302,178 @@ export default function EditorialPage() {
 
         {/* Editorial Content Container */}
         <article className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 animate-slide-up">
-          {/* Editorial Hero Card */}
-          <div className="bg-surface rounded-3xl border border-hairline overflow-hidden shadow-xs">
-            <div className="grid grid-cols-1 md:grid-cols-12">
-              <EditorialGallery
-                key={product.id}
-                product={product}
-                slides={heroSlides}
-                onJumpToLook={lookSlides.length > 0 ? scrollToLookSection : null}
-              />
+          {product.articleType === 'lookbook' ? (
+            <RecreateLookArticle
+              product={product}
+              heroSlides={heroSlides}
+              lookSlides={lookSlides}
+              renderStoreButtons={renderStoreButtons}
+            />
+          ) : (
+            <>
+              {/* Editorial Hero Card */}
+              <div className="bg-surface rounded-3xl border border-hairline overflow-hidden shadow-xs">
+                <div className="grid grid-cols-1 md:grid-cols-12">
+                  <EditorialGallery
+                    key={product.id}
+                    product={product}
+                    slides={heroSlides}
+                    onJumpToLook={lookSlides.length > 0 ? scrollToLookSection : null}
+                  />
 
-              <div className="md:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-center space-y-4">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="editorial-eyebrow">
-                    {product.brand} &bull; RoopSetu Review
-                  </span>
-                  <span className="sm:hidden text-[11px] text-muted tabular-nums-lining">
-                    {product.readTime || '2 min read'}
-                  </span>
-                </div>
-                <h1 className="editorial-h1">{product.articleHeadline}</h1>
-                <p className="text-sm sm:text-[15px] text-muted leading-[1.65]">
-                  {product.quickVerdict || product.title}
-                </p>
-                <p className="text-xs sm:text-sm font-semibold text-charcoal pt-1">
-                  {product.title}
-                </p>
-                {product.updatedAt && (
-                  <p className="text-[11px] text-muted">
-                    Review verified: {product.updatedAt}
-                  </p>
-                )}
-                <div className="flex flex-wrap items-center gap-2.5 pt-2">
-                  {renderStoreButtons(
-                    'flex-1 sm:flex-none px-5 h-11 text-[13px] sm:text-sm tracking-[0.01em]'
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Centered Comfortable Reading Column */}
-          <div className="max-w-3xl mx-auto pt-9 sm:pt-12 space-y-10 sm:space-y-12">
-            {/* Section 1: The Real Take */}
-            <section className="space-y-3">
-              <p className="editorial-eyebrow">The Real Take</p>
-              <p className="editorial-prose editorial-dropcap">{product.introStory}</p>
-            </section>
-
-            {/* Section 2: Why This One Is Actually Better */}
-            <section className="space-y-4">
-              <div className="space-y-1.5">
-                <p className="editorial-eyebrow">What Sets It Apart</p>
-                <h2 className="editorial-h2">Why This One Is Actually Better</h2>
-              </div>
-              <div className="space-y-3">
-                {whyBetter.map((pt, idx) => (
-                  <div
-                    key={`${pt.title}-${idx}`}
-                    className="bg-surface rounded-2xl border border-hairline p-4 sm:p-5 flex items-start gap-3.5"
-                  >
-                    <span className="w-7 h-7 rounded-full bg-blush text-wine font-brand text-base font-semibold tabular-nums-lining flex items-center justify-center shrink-0 mt-0.5">
-                      {idx + 1}
-                    </span>
-                    <div className="space-y-1">
-                      <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-charcoal">
-                        {pt.title}
-                      </h3>
-                      <p className="text-sm text-bodyInk/85 leading-[1.65]">{pt.detail}</p>
+                  <div className="md:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-center space-y-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="editorial-eyebrow">
+                        {product.brand} &bull; RoopSetu Review
+                      </span>
+                      <span className="sm:hidden text-[11px] text-muted tabular-nums-lining">
+                        {product.readTime || '2 min read'}
+                      </span>
+                    </div>
+                    <h1 className="editorial-h1">{product.articleHeadline}</h1>
+                    <p className="text-sm sm:text-[15px] text-muted leading-[1.65]">
+                      {product.quickVerdict || product.title}
+                    </p>
+                    <p className="text-xs sm:text-sm font-semibold text-charcoal pt-1">
+                      {product.title}
+                    </p>
+                    {product.updatedAt && (
+                      <p className="text-[11px] text-muted">
+                        Review verified: {product.updatedAt}
+                      </p>
+                    )}
+                    <div className="flex flex-wrap items-center gap-2.5 pt-2">
+                      {renderStoreButtons(
+                        'flex-1 sm:flex-none px-5 h-11 text-[13px] sm:text-sm tracking-[0.01em]'
+                      )}
                     </div>
                   </div>
-                ))}
-              </div>
-            </section>
-
-            {/* Section 3: Honest Verdict (2-Column Card) */}
-            <section className="space-y-4">
-              <div className="space-y-1.5">
-                <p className="editorial-eyebrow">Honest Verdict</p>
-                <h2 className="editorial-h2">Should You Actually Buy It?</h2>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="rounded-2xl bg-sageTint border border-emerald-200/70 p-5 sm:p-6 space-y-3.5">
-                  <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-emerald-950">
-                    Worth Buying If…
-                  </h3>
-                  <ul className="space-y-2.5">
-                    {buyIf.map((pt, idx) => (
-                      <li
-                        key={idx}
-                        className="flex items-start gap-2.5 text-sm text-bodyInk leading-[1.6]"
-                      >
-                        <span className="w-2 h-2 rounded-full bg-emerald-600 shrink-0 mt-2" />
-                        <span>{pt}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="rounded-2xl bg-amberTint border border-amber-200/80 p-5 sm:p-6 space-y-3.5">
-                  <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-amber-950">
-                    Skip It If…
-                  </h3>
-                  <ul className="space-y-2.5">
-                    {skipIfList.map((pt, idx) => (
-                      <li
-                        key={idx}
-                        className="flex items-start gap-2.5 text-sm text-bodyInk leading-[1.6]"
-                      >
-                        <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0 mt-2" />
-                        <span>{pt}</span>
-                      </li>
-                    ))}
-                  </ul>
                 </div>
               </div>
-            </section>
 
-            {/* Section 4: How to Get the Best Results */}
-            <section className="rounded-2xl bg-surface border border-hairline border-l-[3px] border-l-gold p-6 sm:p-7 space-y-2.5">
-              <p className="editorial-eyebrow">
-                How to Get the Best Results &bull; Beautician’s Tip
-              </p>
-              <blockquote className="editorial-tip-quote">
-                “{product.howToUse}”
-              </blockquote>
-            </section>
+              {/* Centered Comfortable Reading Column */}
+              <div className="max-w-3xl mx-auto pt-9 sm:pt-12 space-y-10 sm:space-y-12">
+                {/* Section 1: The Real Take */}
+                <section className="space-y-3">
+                  <p className="editorial-eyebrow">The Real Take</p>
+                  <p className="editorial-prose editorial-dropcap">{product.introStory}</p>
+                </section>
 
-            {/* Section 4.5: Interactive Bridal / Styled Look (Multi-Product Photo Tags) */}
-            {lookSlides.length > 0 && (
-              <ShopLookSection key={product.id} lookSlides={lookSlides} />
-            )}
-
-            {/* Section 5: Ready to Try It? Editorial CTA Card */}
-            <section className="bg-surface rounded-2xl border border-hairline p-4 sm:p-6 space-y-4 shadow-xs">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-center gap-3.5 min-w-0">
-                  <img
-                    src={imgSrc}
-                    alt={product.title}
-                    onError={(e) => {
-                      e.currentTarget.onerror = null;
-                      e.currentTarget.src = SVG_PLACEHOLDER;
-                    }}
-                    className="w-16 h-20 rounded-xl object-cover bg-blush/40 shrink-0"
-                  />
-                  <div className="min-w-0 space-y-0.5">
-                    <p className="editorial-eyebrow">Ready to Try It?</p>
-                    <h3 className="text-sm sm:text-[15px] font-semibold tracking-[-0.01em] text-charcoal leading-snug">
-                      {product.title}
-                    </h3>
-                    <p className="text-xs font-medium text-muted">{product.brand}</p>
+                {/* Section 2: Why This One Is Actually Better */}
+                <section className="space-y-4">
+                  <div className="space-y-1.5">
+                    <p className="editorial-eyebrow">What Sets It Apart</p>
+                    <h2 className="editorial-h2">Why This One Is Actually Better</h2>
                   </div>
-                </div>
-                <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
-                  {renderStoreButtons(
-                    'flex-1 sm:flex-none px-4 h-10 text-[13px] tracking-[0.01em]'
-                  )}
-                </div>
+                  <div className="space-y-3">
+                    {whyBetter.map((pt, idx) => (
+                      <div
+                        key={`${pt.title}-${idx}`}
+                        className="bg-surface rounded-2xl border border-hairline p-4 sm:p-5 flex items-start gap-3.5"
+                      >
+                        <span className="w-7 h-7 rounded-full bg-blush text-wine font-brand text-base font-semibold tabular-nums-lining flex items-center justify-center shrink-0 mt-0.5">
+                          {idx + 1}
+                        </span>
+                        <div className="space-y-1">
+                          <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-charcoal">
+                            {pt.title}
+                          </h3>
+                          <p className="text-sm text-bodyInk/85 leading-[1.65]">{pt.detail}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                {/* Section 3: Honest Verdict (2-Column Card) */}
+                <section className="space-y-4">
+                  <div className="space-y-1.5">
+                    <p className="editorial-eyebrow">Honest Verdict</p>
+                    <h2 className="editorial-h2">Should You Actually Buy It?</h2>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="rounded-2xl bg-sageTint border border-emerald-200/70 p-5 sm:p-6 space-y-3.5">
+                      <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-emerald-950">
+                        Worth Buying If…
+                      </h3>
+                      <ul className="space-y-2.5">
+                        {buyIf.map((pt, idx) => (
+                          <li
+                            key={idx}
+                            className="flex items-start gap-2.5 text-sm text-bodyInk leading-[1.6]"
+                          >
+                            <span className="w-2 h-2 rounded-full bg-emerald-600 shrink-0 mt-2" />
+                            <span>{pt}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="rounded-2xl bg-amberTint border border-amber-200/80 p-5 sm:p-6 space-y-3.5">
+                      <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-amber-950">
+                        Skip It If…
+                      </h3>
+                      <ul className="space-y-2.5">
+                        {skipIfList.map((pt, idx) => (
+                          <li
+                            key={idx}
+                            className="flex items-start gap-2.5 text-sm text-bodyInk leading-[1.6]"
+                          >
+                            <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0 mt-2" />
+                            <span>{pt}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </section>
+
+                {/* Section 4: How to Get the Best Results */}
+                <section className="rounded-2xl bg-surface border border-hairline border-l-[3px] border-l-gold p-6 sm:p-7 space-y-2.5">
+                  <p className="editorial-eyebrow">
+                    How to Get the Best Results &bull; Beautician’s Tip
+                  </p>
+                  <blockquote className="editorial-tip-quote">
+                    “{product.howToUse}”
+                  </blockquote>
+                </section>
+
+                {/* Section 4.5: Interactive Bridal / Styled Look (Multi-Product Photo Tags) */}
+                {lookSlides.length > 0 && (
+                  <ShopLookSection key={product.id} lookSlides={lookSlides} />
+                )}
+
+                {/* Section 5: Ready to Try It? Editorial CTA Card */}
+                <section className="bg-surface rounded-2xl border border-hairline p-4 sm:p-6 space-y-4 shadow-xs">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <img
+                        src={imgSrc}
+                        alt={product.title}
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = SVG_PLACEHOLDER;
+                        }}
+                        className="w-16 h-20 rounded-xl object-cover bg-blush/40 shrink-0"
+                      />
+                      <div className="min-w-0 space-y-0.5">
+                        <p className="editorial-eyebrow">Ready to Try It?</p>
+                        <h3 className="text-sm sm:text-[15px] font-semibold tracking-[-0.01em] text-charcoal leading-snug">
+                          {product.title}
+                        </h3>
+                        <p className="text-xs font-medium text-muted">{product.brand}</p>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+                      {renderStoreButtons(
+                        'flex-1 sm:flex-none px-4 h-10 text-[13px] tracking-[0.01em]'
+                      )}
+                    </div>
+                  </div>
+                </section>
               </div>
-            </section>
-          </div>
+            </>
+          )}
 
           {/* Section 6: More Picks in [Category] */}
           {related.length > 0 && (
@@ -496,21 +508,35 @@ export default function EditorialPage() {
                 {product.title}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() =>
-                openAffiliateLink(
-                  product.primaryStore || 'Store',
-                  product.primaryUrl || '',
-                  product.title,
-                  showToast,
-                  product.id
-                )
-              }
-              className="px-5 h-10 rounded-xl bg-wine hover:bg-wineHover text-white text-[13px] font-semibold tracking-[0.01em] transition-colors shrink-0"
-            >
-              Buy on {product.primaryStore || 'Store'} ↗
-            </button>
+            {product.primaryUrl ? (
+              <button
+                type="button"
+                onClick={() =>
+                  openAffiliateLink(
+                    product.primaryStore || 'Store',
+                    product.primaryUrl || '',
+                    product.title,
+                    showToast,
+                    product.id
+                  )
+                }
+                className="px-5 h-10 rounded-xl bg-wine hover:bg-wineHover text-white text-[13px] font-semibold tracking-[0.01em] transition-colors shrink-0"
+              >
+                Buy on {product.primaryStore || 'Store'} ↗
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() =>
+                  document
+                    .getElementById('used-products')
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                }
+                className="px-5 h-10 rounded-xl bg-wine hover:bg-wineHover text-white text-[13px] font-semibold tracking-[0.01em] transition-colors shrink-0"
+              >
+                View {(product.lookProducts || []).length} Products &uarr;
+              </button>
+            )}
           </div>
         </div>
       </section>

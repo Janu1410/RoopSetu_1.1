@@ -54,6 +54,19 @@ describe('RoopSetu Database, Auth, Media & Share Links', () => {
     assert.equal(isSafeHttpOrUploadUrl('https://www.amazon.in/dp/B000'), true);
     assert.equal(isSafeHttpOrUploadUrl('/media/img-123.jpg'), true);
 
+    const validOptionalPrice = validateProductPayload({
+      title: 'Nail Art Kit',
+      brand: 'RoopBrand',
+      category: 'Nail Art',
+      price: '',
+      articleHeadline: 'Headline',
+      introStory: 'Story',
+      howToUse: 'Tip',
+      primaryUrl: 'https://www.amazon.in/dp/B000',
+    });
+    assert.equal(validOptionalPrice.error, undefined);
+    assert.equal(validOptionalPrice.product.price, 0);
+
     const invalid = validateProductPayload({
       title: 'Test Item',
       brand: 'Brand',
@@ -93,6 +106,42 @@ describe('RoopSetu Database, Auth, Media & Share Links', () => {
       ],
     });
     assert.ok(invalidHotspot.error);
+
+    const validLookbook = validateProductPayload({
+      articleType: 'lookbook',
+      title: 'Burgundy Bloom Nail Art Essentials',
+      brand: 'Multiple Brands',
+      category: 'Nail Art',
+      articleHeadline: 'How to Recreate Burgundy Bloom Nails at Home',
+      introStory: 'A glossy festive manicure you can finish in 15 minutes.',
+      lookProducts: [
+        {
+          id: 'look-1',
+          title: 'Burgundy Gel Nail Polish #18',
+          brand: 'Swiss Beauty',
+          role: 'Main Shade',
+          description: 'Rich wine polish that covers smoothly in two thin coats.',
+          whyBest: 'Opaque pigment without streaking or fast tip chipping.',
+          store: 'Nykaa',
+          buyUrl: 'https://www.nykaa.com/burgundy-gel',
+        },
+      ],
+    });
+    assert.equal(validLookbook.error, undefined);
+    assert.equal(validLookbook.product.articleType, 'lookbook');
+    assert.equal(validLookbook.product.lookProducts.length, 1);
+
+    const emptyLookbook = validateProductPayload({
+      articleType: 'lookbook',
+      title: 'Empty Look',
+      brand: 'Multiple Brands',
+      category: 'Nail Art',
+      articleHeadline: 'Headline',
+      introStory: 'Intro',
+      lookProducts: [],
+      primaryUrl: '',
+    });
+    assert.ok(emptyLookbook.error);
   });
 
   it('enforces auth, uploads images to DB, publishes products to storefront, and supports share links + analytics', async () => {
@@ -238,6 +287,47 @@ describe('RoopSetu Database, Auth, Media & Share Links', () => {
     assert.equal(savedBridalProd.gallery[1].caption, 'Bridal Look');
     assert.equal(savedBridalProd.gallery[1].hotspots.length, 2);
     assert.equal(savedBridalProd.gallery[1].hotspots[0].productId, 'prod-1');
+
+    // Create & verify a Recreate This Look (lookbook) entry persisted via API
+    const lookRes = await fetch(`${adminBase}/api/products`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({
+        id: 'look-nail-1',
+        articleType: 'lookbook',
+        category: 'Nail Art',
+        title: 'Burgundy Bloom Nail Art',
+        brand: 'Multiple Brands',
+        bestFor: 'Recreate Look',
+        image: upJson.url,
+        articleHeadline: 'Recreate Burgundy Bloom Nails',
+        introStory: 'Clean festive nails with three easy picks.',
+        howToUse: 'Prep nails\nApply burgundy polish',
+        lookProducts: [
+          {
+            id: 'item-1',
+            productId: 'prod-1',
+            title: 'Swiss Beauty Gel #18',
+            brand: 'Swiss Beauty',
+            role: 'Main Shade',
+            description: 'Deep burgundy tint with glass finish.',
+            whyBest: 'One-coat colour payoff.',
+            store: 'Nykaa',
+            buyUrl: 'https://www.nykaa.com/swiss-beauty-gel',
+          },
+        ],
+      }),
+    });
+    assert.equal(lookRes.status, 201);
+    const lookPubCat = await (await fetch(`${publicBase}/api/catalog`)).json();
+    const savedLook = lookPubCat.products.find((p) => p.id === 'look-nail-1');
+    assert.equal(savedLook.articleType, 'lookbook');
+    assert.equal(savedLook.lookProducts.length, 1);
+    assert.equal(savedLook.lookProducts[0].whyBest, 'One-coat colour payoff.');
+    await fetch(`${adminBase}/api/products/look-nail-1`, {
+      method: 'DELETE',
+      headers: authHeaders,
+    });
 
     // Dynamic OG + JSON-LD + Sitemap reflect the new DB products without duplicate og:title tags
     const reviewHtml = await (await fetch(`${publicBase}/review/prod-1`)).text();

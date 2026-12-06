@@ -123,13 +123,22 @@ export default function AdminCatalogList({
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-muted truncate">
                   {p.category} &bull; {p.brand}
                 </p>
-                <h3 className="text-xs font-semibold text-charcoal truncate">
-                  {p.title}
-                </h3>
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <h3 className="text-xs font-semibold text-charcoal truncate">
+                    {p.title}
+                  </h3>
+                  {p.articleType === 'lookbook' && (
+                    <span className="px-1.5 py-0.5 rounded-full bg-blush text-wine text-[9px] font-bold shrink-0">
+                      Look ({(p.lookProducts || []).length})
+                    </span>
+                  )}
+                </div>
                 <div className="flex items-center gap-2 mt-0.5">
-                  <span className="text-xs font-bold tabular-nums-lining text-wine">
-                    {formatINR(p.price)}
-                  </span>
+                  {Number(p.price) > 0 && (
+                    <span className="text-xs font-bold tabular-nums-lining text-wine">
+                      {formatINR(p.price)}
+                    </span>
+                  )}
                   <a
                     href={`${STOREFRONT_URL}/review/${p.id}`}
                     target="_blank"

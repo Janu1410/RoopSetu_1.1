@@ -22,6 +22,8 @@ const SQLITE_SCHEMA_SQL = `
     best_for TEXT NOT NULL,
     image TEXT NOT NULL,
     gallery_json TEXT NOT NULL DEFAULT '[]',
+    article_type TEXT NOT NULL DEFAULT 'review',
+    look_products_json TEXT NOT NULL DEFAULT '[]',
     tags_json TEXT NOT NULL,
     article_headline TEXT NOT NULL,
     read_time TEXT NOT NULL,
@@ -140,6 +142,12 @@ export async function createDatabase({
     await pool.query(
       "ALTER TABLE products ADD COLUMN IF NOT EXISTS gallery_json JSONB NOT NULL DEFAULT '[]'::jsonb"
     );
+    await pool.query(
+      "ALTER TABLE products ADD COLUMN IF NOT EXISTS article_type TEXT NOT NULL DEFAULT 'review'"
+    );
+    await pool.query(
+      "ALTER TABLE products ADD COLUMN IF NOT EXISTS look_products_json JSONB NOT NULL DEFAULT '[]'::jsonb"
+    );
 
     return {
       dialect: 'postgres',
@@ -201,6 +209,12 @@ export async function createDatabase({
   const prodCols = sqlite.prepare('PRAGMA table_info(products)').all();
   if (!prodCols.some((c) => c.name === 'gallery_json')) {
     sqlite.exec("ALTER TABLE products ADD COLUMN gallery_json TEXT NOT NULL DEFAULT '[]'");
+  }
+  if (!prodCols.some((c) => c.name === 'article_type')) {
+    sqlite.exec("ALTER TABLE products ADD COLUMN article_type TEXT NOT NULL DEFAULT 'review'");
+  }
+  if (!prodCols.some((c) => c.name === 'look_products_json')) {
+    sqlite.exec("ALTER TABLE products ADD COLUMN look_products_json TEXT NOT NULL DEFAULT '[]'");
   }
 
   function runQuery(sql, params = []) {

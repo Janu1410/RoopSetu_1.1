@@ -133,6 +133,16 @@ function buildReviewMeta(product, siteUrl) {
       ? `${siteUrl}${product.image}`
       : product.image || '';
   const desc = product.quickVerdict || product.articleHeadline || product.title;
+  const offers =
+    Number(product.price) > 0
+      ? {
+          '@type': 'Offer',
+          priceCurrency: 'INR',
+          price: String(product.price),
+          availability: 'https://schema.org/InStock',
+          url: product.primaryUrl,
+        }
+      : undefined;
   const jsonLd = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -141,13 +151,7 @@ function buildReviewMeta(product, siteUrl) {
     category: product.category,
     description: desc,
     image: img || undefined,
-    offers: {
-      '@type': 'Offer',
-      priceCurrency: 'INR',
-      price: String(product.price),
-      availability: 'https://schema.org/InStock',
-      url: product.primaryUrl,
-    },
+    ...(offers ? { offers } : {}),
   });
   return {
     title: `${product.title} — RoopSetu Review`,

@@ -34,8 +34,11 @@ export default function CompareModal() {
 
   if (items.length === 0) return null;
 
+  const pricedItems = items.filter((p) => Number(p.price) > 0);
   const minPrice =
-    items.length >= 2 ? Math.min(...items.map((p) => Number(p.price) || Infinity)) : null;
+    pricedItems.length >= 2
+      ? Math.min(...pricedItems.map((p) => Number(p.price)))
+      : null;
 
   const colsClass =
     items.length === 1
@@ -187,9 +190,11 @@ export default function CompareModal() {
                       >
                         {p.title}
                       </h3>
-                      <p className="text-base font-bold tabular-nums-lining text-wine mt-1">
-                        {formatINR(p.price)}
-                      </p>
+                      {Number(p.price) > 0 && (
+                        <p className="text-base font-bold tabular-nums-lining text-wine mt-1">
+                          {formatINR(p.price)}
+                        </p>
+                      )}
                     </div>
                     <div className="space-y-2.5 pt-2 border-t border-hairline text-xs">
                       <div>
@@ -221,23 +226,25 @@ export default function CompareModal() {
                       onClick={() => openEditorialFromModal(p.id)}
                       className="w-full h-8 rounded-xl border border-hairline bg-surface hover:border-wine/40 text-charcoal text-[11px] font-semibold transition-colors"
                     >
-                      Read Full Review
+                      {p.articleType === 'lookbook' ? 'View Look & Products' : 'Read Full Review'}
                     </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        openAffiliateLink(
-                          p.primaryStore || 'Store',
-                          p.primaryUrl || '',
-                          p.title,
-                          showToast,
-                          p.id
-                        )
-                      }
-                      className="w-full h-9 rounded-xl bg-wine hover:bg-wineHover text-white text-xs font-semibold transition-colors"
-                    >
-                      Buy on {p.primaryStore || 'Store'} ↗
-                    </button>
+                    {p.primaryUrl && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          openAffiliateLink(
+                            p.primaryStore || 'Store',
+                            p.primaryUrl || '',
+                            p.title,
+                            showToast,
+                            p.id
+                          )
+                        }
+                        className="w-full h-9 rounded-xl bg-wine hover:bg-wineHover text-white text-xs font-semibold transition-colors"
+                      >
+                        Buy on {p.primaryStore || 'Store'} ↗
+                      </button>
+                    )}
                   </div>
                 </div>
               );

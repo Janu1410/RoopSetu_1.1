@@ -86,9 +86,11 @@ export default function AdminOverview({
                     <h3 className="text-xs font-semibold text-charcoal truncate">
                       {p.title}
                     </h3>
-                    <p className="text-xs font-bold tabular-nums-lining text-wine">
-                      {formatINR(p.price)}
-                    </p>
+                    {Number(p.price) > 0 && (
+                      <p className="text-xs font-bold tabular-nums-lining text-wine">
+                        {formatINR(p.price)}
+                      </p>
+                    )}
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
                     <a
