@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { SVG_PLACEHOLDER } from '../data/catalog';
-import { formatINR, openAffiliateLink, trackVisitOnce } from '../utils/format';
+import { openAffiliateLink, trackVisitOnce } from '../utils/format';
 import { useCatalog } from '../context/CatalogContext';
 import ProductCard from '../components/storefront/ProductCard';
 import EditorialGallery from '../components/storefront/EditorialGallery';
@@ -182,7 +182,7 @@ export default function EditorialPage() {
       type: 'review',
       productIds: [product.id],
       title: product.articleHeadline || product.title,
-      subtitle: `${product.brand} • ${formatINR(product.price)} — ${product.bestFor}`,
+      subtitle: `${product.brand} — ${product.bestFor}`,
       fallbackUrl: window.location.href,
     });
   }
@@ -324,15 +324,12 @@ export default function EditorialPage() {
                 <p className="text-sm sm:text-[15px] text-muted leading-[1.65]">
                   {product.quickVerdict || product.title}
                 </p>
-                <div className="flex items-baseline gap-2.5 pt-1">
-                  <span className="text-2xl font-bold tabular-nums-lining text-charcoal">
-                    {formatINR(product.price)}
-                  </span>
-                  <span className="text-xs text-muted">{product.title}</span>
-                </div>
+                <p className="text-xs sm:text-sm font-semibold text-charcoal pt-1">
+                  {product.title}
+                </p>
                 {product.updatedAt && (
                   <p className="text-[11px] text-muted">
-                    Price &amp; review verified: {product.updatedAt}
+                    Review verified: {product.updatedAt}
                   </p>
                 )}
                 <div className="flex flex-wrap items-center gap-2.5 pt-2">
@@ -454,9 +451,7 @@ export default function EditorialPage() {
                     <h3 className="text-sm sm:text-[15px] font-semibold tracking-[-0.01em] text-charcoal leading-snug">
                       {product.title}
                     </h3>
-                    <p className="text-base font-bold tabular-nums-lining text-wine">
-                      {formatINR(product.price)}
-                    </p>
+                    <p className="text-xs font-medium text-muted">{product.brand}</p>
                   </div>
                 </div>
                 <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
@@ -497,8 +492,8 @@ export default function EditorialPage() {
               <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted truncate">
                 {product.brand}
               </p>
-              <p className="text-base font-bold tabular-nums-lining text-charcoal">
-                {formatINR(product.price)}
+              <p className="text-xs font-semibold text-charcoal truncate">
+                {product.title}
               </p>
             </div>
             <button
