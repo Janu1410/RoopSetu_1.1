@@ -17,9 +17,9 @@ export default function EditorialPage() {
     category,
     selectCategory,
     savedIds,
-    compareIds,
+    setCompareIds,
+    setCompareModalOpen,
     toggleSaveProduct,
-    toggleCompareProduct,
     openShareLink,
     showToast,
   } = useCatalog();
@@ -85,9 +85,11 @@ export default function EditorialPage() {
   }
 
   const saved = savedIds.includes(product.id);
-  const compared = compareIds.includes(product.id);
   const imgSrc = product.image || SVG_PLACEHOLDER;
   const backLabel = category === 'All' ? 'All Picks' : category;
+  const canCompare =
+    product.articleType !== 'lookbook' &&
+    products.some((item) => item.id !== product.id && item.articleType !== 'lookbook');
 
   const whyBetter = Array.isArray(product.whyBetter) ? product.whyBetter : [];
   const buyIf = Array.isArray(product.buyIf) ? product.buyIf : [];
@@ -155,6 +157,14 @@ export default function EditorialPage() {
         )}
       </>
     );
+  }
+
+  function handleOpenCompare() {
+    setCompareIds((prev) => {
+      const rest = (Array.isArray(prev) ? prev : []).filter((itemId) => itemId !== product.id);
+      return [product.id, ...rest].slice(0, 3);
+    });
+    setCompareModalOpen(true);
   }
 
   function handleSaveClick() {
@@ -257,18 +267,6 @@ export default function EditorialPage() {
 
               <button
                 type="button"
-                onClick={() => toggleCompareProduct(product.id)}
-                className={`h-8 px-3 rounded-full text-xs font-medium tracking-[0.01em] border transition-colors ${
-                  compared
-                    ? 'bg-blush text-wine border-wine/30'
-                    : 'bg-surface text-charcoal border-hairline hover:border-gold/60'
-                }`}
-              >
-                {compared ? '✓ In Compare' : '+ Compare'}
-              </button>
-
-              <button
-                type="button"
                 onClick={handleSaveClick}
                 aria-label="Save Product"
                 className={`w-8 h-8 rounded-full border ${
@@ -345,6 +343,16 @@ export default function EditorialPage() {
                     <div className="flex flex-wrap items-center gap-2.5 pt-2">
                       {renderStoreButtons(
                         'flex-1 sm:flex-none px-5 h-11 text-[13px] sm:text-sm tracking-[0.01em]'
+                      )}
+                      {canCompare && (
+                        <button
+                          type="button"
+                          onClick={handleOpenCompare}
+                          className="w-full sm:w-auto px-4 h-11 rounded-xl border border-hairline bg-canvas hover:border-wine/40 text-charcoal hover:text-wine text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
+                        >
+                          <span>Compare with another pick</span>
+                          <span aria-hidden="true">⇄</span>
+                        </button>
                       )}
                     </div>
                   </div>
@@ -467,6 +475,15 @@ export default function EditorialPage() {
                     <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
                       {renderStoreButtons(
                         'flex-1 sm:flex-none px-4 h-10 text-[13px] tracking-[0.01em]'
+                      )}
+                      {canCompare && (
+                        <button
+                          type="button"
+                          onClick={handleOpenCompare}
+                          className="w-full sm:w-auto px-3.5 h-10 rounded-xl border border-hairline bg-canvas hover:border-wine/40 text-charcoal hover:text-wine text-xs font-semibold inline-flex items-center justify-center gap-1 transition-colors"
+                        >
+                          Compare ⇄
+                        </button>
                       )}
                     </div>
                   </div>

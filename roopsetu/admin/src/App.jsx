@@ -146,7 +146,36 @@ function AdminStudioShell() {
     });
   }
 
-  function handleNewReview() {
+  function handleNewReview(presetType = 'review') {
+    if (!editingProductId && presetType === 'lookbook') {
+      setForm((prev) => ({
+        ...prev,
+        articleType: 'lookbook',
+        bestFor:
+          !prev.bestFor || prev.bestFor === 'Best Overall'
+            ? 'Recreate Look'
+            : prev.bestFor,
+        lookProducts:
+          Array.isArray(prev.lookProducts) && prev.lookProducts.length > 0
+            ? prev.lookProducts
+            : [
+                {
+                  id: `look-${Date.now()}`,
+                  productId: '',
+                  title: '',
+                  brand: '',
+                  role: '',
+                  image: '',
+                  description: '',
+                  whyBest: '',
+                  store: 'Nykaa',
+                  buyUrl: '',
+                },
+              ],
+      }));
+    } else if (!editingProductId && presetType === 'review') {
+      setForm((prev) => ({ ...prev, articleType: 'review' }));
+    }
     setActiveTab('editor');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -176,11 +205,12 @@ function AdminStudioShell() {
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
         />
 
-        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 pb-20 max-w-6xl w-full mx-auto">
+        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-5 sm:py-6 pb-24 lg:pb-16 max-w-6xl w-full mx-auto">
           {activeTab === 'overview' && (
             <AdminOverview
               onOpenEditor={handleNewReview}
               onOpenCatalog={() => setActiveTab('catalog')}
+              onOpenInsights={() => setActiveTab('analytics')}
               onEditProduct={handleEditProduct}
             />
           )}

@@ -6,7 +6,7 @@ import {
   SVG_PLACEHOLDER,
   getSubFiltersFor,
 } from '../../../shared/catalogConstants.js';
-import { STOREFRONT_URL, useAdmin } from '../context/AdminContext';
+import { useAdmin } from '../context/AdminContext';
 import AdminLookGalleryBuilder from './AdminLookGalleryBuilder';
 import AdminLookProductsBuilder from './AdminLookProductsBuilder';
 
@@ -49,7 +49,7 @@ export default function AdminProductForm({
   setForm,
   onClearForm,
 }) {
-  const { products, uploadImage, saveProduct, showToast } = useAdmin();
+  const { products, storefrontUrl, uploadImage, saveProduct, showToast } = useAdmin();
   const fileInputRef = useRef(null);
   const [isDragging, setIsDragging] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
@@ -194,16 +194,21 @@ export default function AdminProductForm({
     }
 
     onClearForm();
-    showToast(isEdit ? 'Review updated live!' : 'Editorial review published!', {
-      label: 'View Article Live ↗',
-      onClick: () => {
-        window.open(
-          `${STOREFRONT_URL}/review/${productData.id}`,
-          '_blank',
-          'noopener,noreferrer'
-        );
-      },
-    });
+    showToast(
+      isEdit ? 'Post updated live!' : 'Post published live!',
+      storefrontUrl
+        ? {
+            label: 'View Live ↗',
+            onClick: () => {
+              window.open(
+                `${storefrontUrl}/review/${productData.id}`,
+                '_blank',
+                'noopener,noreferrer'
+              );
+            },
+          }
+        : null
+    );
   }
 
   return (

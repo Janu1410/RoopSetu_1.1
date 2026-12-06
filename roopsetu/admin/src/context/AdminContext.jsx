@@ -4,14 +4,28 @@ import { DEFAULT_PRODUCTS, STORAGE_KEYS } from '../../../shared/catalogConstants
 const AdminContext = createContext(null);
 const TOKEN_KEY = 'roopsetu_admin_token';
 
-export function getStorefrontUrl() {
-  if (import.meta.env.VITE_STOREFRONT_URL) {
-    return import.meta.env.VITE_STOREFRONT_URL;
+function isLocalBrowserHost() {
+  if (typeof window === 'undefined') return false;
+  const host = window.location.hostname;
+  return host === 'localhost' || host === '127.0.0.1';
+}
+
+function sanitizeStorefrontUrl(raw) {
+  const clean = String(raw || '').trim().replace(/\/$/, '');
+  if (!clean) return '';
+  if (!isLocalBrowserHost() && /localhost|127\.0\.0\.1/i.test(clean)) {
+    return '';
   }
+  return clean;
+}
+
+export function getStorefrontUrl() {
+  const fromVite = sanitizeStorefrontUrl(import.meta.env.VITE_STOREFRONT_URL);
+  if (fromVite) return fromVite;
   if (typeof window !== 'undefined' && window.location.port === '4001') {
     return `${window.location.protocol}//${window.location.hostname}:4000`;
   }
-  return 'http://localhost:5173';
+  return '';
 }
 
 export const STOREFRONT_URL = getStorefrontUrl();
@@ -63,6 +77,7 @@ function setStoredToken(token) {
 
 export function AdminProvider({ children }) {
   const [products, setProducts] = useState(() => safeReadProducts() || cloneDefaults());
+  const [storefrontUrl, setStorefrontUrl] = useState(() => getStorefrontUrl());
   const [adminUser, setAdminUser] = useState(null);
   const [authRequired, setAuthRequired] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
@@ -125,6 +140,8 @@ export function AdminProvider({ children }) {
           const contentType = res.headers.get('content-type') || '';
           if (contentType.includes('application/json')) {
             const data = await res.json();
+            const runtimeUrl = sanitizeStorefrontUrl(data?.storefrontUrl);
+            if (runtimeUrl) setStorefrontUrl(runtimeUrl);
             if (data && Array.isArray(data.products)) {
               setProducts(data.products);
               safeWrite(STORAGE_KEYS.products, data.products);
@@ -175,6 +192,8 @@ export function AdminProvider({ children }) {
           setAuthenticated(false);
         } else if (res.ok) {
           const data = await res.json().catch(() => ({}));
+          const runtimeUrl = sanitizeStorefrontUrl(data?.storefrontUrl);
+          if (runtimeUrl) setStorefrontUrl(runtimeUrl);
           setAdminUser(data.user || null);
           setAuthRequired(true);
           setAuthenticated(true);
@@ -212,6 +231,8 @@ export function AdminProvider({ children }) {
         return { error: data.error || 'Login failed' };
       }
       setStoredToken(data.token);
+      const runtimeUrl = sanitizeStorefrontUrl(data?.storefrontUrl);
+      if (runtimeUrl) setStorefrontUrl(runtimeUrl);
       setAdminUser(data.user || null);
       setAuthRequired(true);
       setAuthenticated(true);
@@ -433,6 +454,7 @@ export function AdminProvider({ children }) {
     <AdminContext.Provider
       value={{
         products,
+        storefrontUrl,
         analytics,
         analyticsDays,
         changeAnalyticsRange,

@@ -4,7 +4,8 @@ import { useAdmin } from '../context/AdminContext';
 const NAV_ITEMS = [
   {
     id: 'overview',
-    label: 'Overview',
+    label: 'Dashboard',
+    shortLabel: 'Home',
     icon: (
       <svg
         className="w-4 h-4 shrink-0"
@@ -24,7 +25,8 @@ const NAV_ITEMS = [
   },
   {
     id: 'catalog',
-    label: 'Products & Reviews',
+    label: 'All Posts',
+    shortLabel: 'Posts',
     icon: (
       <svg
         className="w-4 h-4 shrink-0"
@@ -43,7 +45,8 @@ const NAV_ITEMS = [
   },
   {
     id: 'editor',
-    label: 'Add / Edit Review',
+    label: 'Write / Edit',
+    shortLabel: 'Write',
     icon: (
       <svg
         className="w-4 h-4 shrink-0"
@@ -61,7 +64,8 @@ const NAV_ITEMS = [
   },
   {
     id: 'analytics',
-    label: 'Analytics & Shares',
+    label: 'Live Insights',
+    shortLabel: 'Insights',
     icon: (
       <svg
         className="w-4 h-4 shrink-0"
@@ -139,7 +143,7 @@ function SidebarContent({
         {NAV_ITEMS.map((item) => {
           const active = activeTab === item.id;
           const label =
-            item.id === 'editor' && editingProductId ? 'Editing Review' : item.label;
+            item.id === 'editor' && editingProductId ? 'Editing Post' : item.label;
 
           return (
             <button
@@ -266,6 +270,40 @@ export default function AdminSidebar({
           </aside>
         </div>
       )}
+
+      {/* Mobile Bottom Tab Bar (Quick 1-Tap Navigation on Phones) */}
+      <nav
+        aria-label="Mobile Admin Navigation"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface/95 backdrop-blur-md border-t border-hairline grid grid-cols-4 h-16 px-1 shadow-[0_-6px_20px_rgba(31,26,24,0.06)]"
+      >
+        {NAV_ITEMS.map((item) => {
+          const active = activeTab === item.id;
+          const label =
+            item.id === 'editor' && editingProductId ? 'Editing' : item.shortLabel;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                onSelectTab(item.id);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className={`flex flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-semibold transition-colors ${
+                active ? 'text-wine' : 'text-muted hover:text-charcoal'
+              }`}
+            >
+              <span
+                className={`px-3 py-1 rounded-full transition-colors ${
+                  active ? 'bg-blush text-wine' : ''
+                }`}
+              >
+                {item.icon}
+              </span>
+              <span className="leading-none">{label}</span>
+            </button>
+          );
+        })}
+      </nav>
     </>
   );
 }

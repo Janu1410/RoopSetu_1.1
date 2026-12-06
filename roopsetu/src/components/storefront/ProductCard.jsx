@@ -5,11 +5,10 @@ import { formatINR } from '../../utils/format';
 import { useCatalog } from '../../context/CatalogContext';
 
 export default function ProductCard({ product }) {
-  const { savedIds, compareIds, toggleSaveProduct, toggleCompareProduct } = useCatalog();
+  const { savedIds, toggleSaveProduct } = useCatalog();
   const [popping, setPopping] = useState(false);
 
   const saved = savedIds.includes(product.id);
-  const compared = compareIds.includes(product.id);
   const imgSrc = product.image || SVG_PLACEHOLDER;
   const reviewPath = `/review/${product.id}`;
 
@@ -19,12 +18,6 @@ export default function ProductCard({ product }) {
     setPopping(true);
     toggleSaveProduct(product.id);
     setTimeout(() => setPopping(false), 260);
-  }
-
-  function handleCompareClick(e) {
-    e.preventDefault();
-    e.stopPropagation();
-    toggleCompareProduct(product.id);
   }
 
   return (
@@ -105,19 +98,13 @@ export default function ProductCard({ product }) {
               {product.category}
             </span>
           )}
-          <button
-            type="button"
-            onClick={handleCompareClick}
-            aria-pressed={compared}
-            title={compared ? 'Remove from compare' : 'Add to compare'}
-            className={`h-7 px-2.5 rounded-full text-[11px] font-medium tracking-[0.01em] transition-colors inline-flex items-center gap-1 border ${
-              compared
-                ? 'bg-blush text-wine border-wine/30'
-                : 'bg-canvas text-charcoal/80 border-hairline hover:border-gold/60 hover:text-charcoal'
-            }`}
+          <Link
+            to={reviewPath}
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="text-[11px] font-semibold text-wine/90 group-hover:text-wine shrink-0 whitespace-nowrap"
           >
-            {compared ? '✓ Added' : '+ Compare'}
-          </button>
+            {product.articleType === 'lookbook' ? 'View look →' : 'Read pick →'}
+          </Link>
         </div>
       </div>
     </article>

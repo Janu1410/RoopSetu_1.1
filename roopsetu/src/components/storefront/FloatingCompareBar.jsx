@@ -17,9 +17,11 @@ export default function FloatingCompareBar() {
     .map((id) => products.find((p) => p.id === id))
     .filter(Boolean);
 
-  if (items.length === 0) return null;
-
   const isEditorial = pathname.startsWith('/review/');
+  // Keep mobile screens clutter-free: only surface the floating bar when 2+ items
+  // are actively being compared outside the review bottom-bar area.
+  if (items.length < 2 || isEditorial) return null;
+
   const isReady = items.length >= 2;
 
   return (

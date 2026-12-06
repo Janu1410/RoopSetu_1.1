@@ -1,22 +1,22 @@
 import React from 'react';
-import { STOREFRONT_URL, useAdmin } from '../context/AdminContext';
+import { useAdmin } from '../context/AdminContext';
 
 const TAB_META = {
   overview: {
-    title: 'Overview',
-    subtitle: 'Catalog health, clicks, and quick actions',
+    title: 'Dashboard',
+    subtitle: 'Quick actions, live insights, and recent posts',
   },
   catalog: {
-    title: 'Products & Reviews',
-    subtitle: 'Search, edit, copy, or remove live items',
+    title: 'All Posts',
+    subtitle: 'Search, edit, copy, or remove live reviews and looks',
   },
   editor: {
-    title: 'Add / Edit Review',
-    subtitle: 'Publish products and editorial reviews live',
+    title: 'Write / Edit Post',
+    subtitle: 'Publish a single product review or a Recreate This Look guide',
   },
   analytics: {
-    title: 'Analytics & Shares',
-    subtitle: 'Store clicks, top picks, and shared links',
+    title: 'Live Insights',
+    subtitle: 'Real-time visitors, reads, shares, and buy clicks',
   },
 };
 
@@ -29,6 +29,7 @@ export default function AdminHeader({
 }) {
   const {
     products,
+    storefrontUrl,
     openConfirmModal,
     clearAllProducts,
     showToast,
@@ -36,17 +37,17 @@ export default function AdminHeader({
 
   const meta = TAB_META[activeTab] || TAB_META.overview;
   const heading =
-    activeTab === 'editor' && editingProductId ? 'Edit Review' : meta.title;
+    activeTab === 'editor' && editingProductId ? 'Edit Post' : meta.title;
 
   function handleClearCatalog() {
     openConfirmModal({
-      title: 'Clear All Products?',
-      message: 'This removes every product review from the storefront database.',
+      title: 'Clear All Posts?',
+      message: 'This removes every product review and look from your live storefront.',
       onConfirm: async () => {
         const ok = await clearAllProducts();
         if (!ok) return;
         if (onResetForm) onResetForm();
-        showToast('All products cleared');
+        showToast('All posts cleared');
       },
     });
   }
@@ -64,18 +65,18 @@ export default function AdminHeader({
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    showToast('Exported roopsetu-editorial-catalog.json');
+    showToast('Backup JSON downloaded');
   }
 
   return (
     <header className="sticky top-0 z-30 bg-surface/95 backdrop-blur-md border-b border-hairline">
-      <div className="px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-        {/* Left: Mobile Sidebar Toggle + Current Section Title */}
-        <div className="flex items-center gap-3 min-w-0">
+      <div className="px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2.5">
+        {/* Left: Mobile Account/Menu Toggle + Current Section Title */}
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
           <button
             type="button"
             onClick={onOpenMobileMenu}
-            aria-label="Open Navigation"
+            aria-label="Open Account & Menu"
             className="lg:hidden w-9 h-9 rounded-xl border border-hairline bg-canvas flex items-center justify-center text-charcoal hover:border-wine/40 shrink-0"
           >
             <svg
@@ -103,15 +104,15 @@ export default function AdminHeader({
           </div>
         </div>
 
-        {/* Right: Common Global Horizontal Controls */}
+        {/* Right: Global Controls */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {activeTab !== 'editor' && (
             <button
               type="button"
-              onClick={onNewReview}
+              onClick={() => onNewReview('review')}
               className="h-8 px-3 sm:px-3.5 rounded-full bg-wine hover:bg-wineHover text-white text-[11px] sm:text-xs font-semibold transition-colors inline-flex items-center gap-1"
             >
-              <span>+ New Review</span>
+              <span>+ New Post</span>
             </button>
           )}
 
@@ -128,20 +129,22 @@ export default function AdminHeader({
           <button
             type="button"
             onClick={handleExportJson}
-            className="hidden sm:inline-flex items-center h-8 px-3 rounded-full border border-hairline bg-surface hover:border-charcoal/30 text-xs font-medium text-charcoal transition-colors"
+            className="hidden md:inline-flex items-center h-8 px-3 rounded-full border border-hairline bg-surface hover:border-charcoal/30 text-xs font-medium text-charcoal transition-colors"
           >
-            Export JSON
+            Backup JSON
           </button>
 
-          <a
-            href={STOREFRONT_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="h-8 px-3 rounded-full border border-hairline bg-canvas hover:border-wine/40 hover:text-wine text-[11px] sm:text-xs font-medium text-charcoal transition-colors inline-flex items-center gap-1"
-          >
-            <span>Storefront</span>
-            <span aria-hidden="true">↗</span>
-          </a>
+          {storefrontUrl && (
+            <a
+              href={storefrontUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="h-8 px-2.5 sm:px-3 rounded-full border border-hairline bg-canvas hover:border-wine/40 hover:text-wine text-[11px] sm:text-xs font-medium text-charcoal transition-colors inline-flex items-center gap-1"
+            >
+              <span>Live Site</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          )}
         </div>
       </div>
     </header>

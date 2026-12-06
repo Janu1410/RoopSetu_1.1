@@ -10,10 +10,11 @@ export default function SavedDrawer() {
     products,
     savedIds,
     compareIds,
+    setCompareIds,
     savedDrawerOpen,
     setSavedDrawerOpen,
+    setCompareModalOpen,
     toggleSaveProduct,
-    toggleCompareProduct,
     openShareLink,
     showToast,
   } = useCatalog();
@@ -176,17 +177,28 @@ export default function SavedDrawer() {
                           View Look &rarr;
                         </button>
                       )}
-                      <button
-                        type="button"
-                        onClick={() => toggleCompareProduct(p.id)}
-                        className={`px-2 py-1 rounded-lg border text-[11px] font-medium transition-colors ${
-                          compared
-                            ? 'bg-blush text-wine border-wine/30'
-                            : 'bg-canvas text-charcoal/80 border-hairline hover:border-gold/60'
-                        }`}
-                      >
-                        {compared ? '✓ Added' : '+ Compare'}
-                      </button>
+                      {p.articleType !== 'lookbook' && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCompareIds((prev) => {
+                              const rest = (Array.isArray(prev) ? prev : []).filter(
+                                (itemId) => itemId !== p.id
+                              );
+                              return [p.id, ...rest].slice(0, 3);
+                            });
+                            setSavedDrawerOpen(false);
+                            setCompareModalOpen(true);
+                          }}
+                          className={`px-2 py-1 rounded-lg border text-[11px] font-medium transition-colors ${
+                            compared
+                              ? 'bg-blush text-wine border-wine/30'
+                              : 'bg-canvas text-charcoal/80 border-hairline hover:border-gold/60'
+                          }`}
+                        >
+                          {compared ? '✓ Compare' : 'Compare ⇄'}
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => toggleSaveProduct(p.id)}

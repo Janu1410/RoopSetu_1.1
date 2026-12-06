@@ -234,6 +234,14 @@ export async function createServers(config = {}) {
     process.env.PUBLIC_SITE_URL ??
     `http://localhost:${publicPort}`
   ).replace(/\/$/, '');
+  const adminStorefrontUrl = String(
+    config.storefrontUrl ??
+      process.env.STOREFRONT_URL ??
+      process.env.PUBLIC_SITE_URL ??
+      (serverMode === 'both' ? `http://localhost:${publicPort}` : '')
+  )
+    .trim()
+    .replace(/\/$/, '');
 
   const db = await createDatabase({
     databaseUrl: config.databaseUrl ?? process.env.DATABASE_URL,
@@ -481,7 +489,12 @@ export async function createServers(config = {}) {
           return sendJson(
             res,
             200,
-            { ok: true, token: result.token, user: result.user },
+            {
+              ok: true,
+              token: result.token,
+              user: result.user,
+              storefrontUrl: adminStorefrontUrl,
+            },
             { 'Set-Cookie': buildCookieHeader(result.token) }
           );
         } catch {
@@ -505,6 +518,7 @@ export async function createServers(config = {}) {
         return sendJson(res, 200, {
           ok: true,
           user: { id: session.userId, email: session.email, role: session.role },
+          storefrontUrl: adminStorefrontUrl,
         });
       }
 
@@ -524,7 +538,12 @@ export async function createServers(config = {}) {
           return sendJson(
             res,
             200,
-            { ok: true, token: result.token, user: result.user },
+            {
+              ok: true,
+              token: result.token,
+              user: result.user,
+              storefrontUrl: adminStorefrontUrl,
+            },
             { 'Set-Cookie': buildCookieHeader(result.token) }
           );
         } catch {
@@ -536,7 +555,7 @@ export async function createServers(config = {}) {
         const session = await requireAdminAuth(req, res);
         if (!session) return;
         const products = await catalogStore.readCatalog();
-        return sendJson(res, 200, { products });
+        return sendJson(res, 200, { products, storefrontUrl: adminStorefrontUrl });
       }
 
       if (req.method === 'GET' && pathname === '/api/analytics/summary') {
