@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: roopsetu-storefront
+    runtime: node
+    plan: free
+    buildCommand: npm run build:render
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SERVER_MODE
+        value: public
+      - key: DATABASE_URL
+        sync: false
+      - key: PUBLIC_SITE_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true

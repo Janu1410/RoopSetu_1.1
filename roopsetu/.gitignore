@@ -1,0 +1,10 @@
+node_modules
+admin/node_modules
+dist
+admin/dist
+.env
+server/data
+server/uploads
+shared/users.json
+shared/shares.json
+shared/analytics.json

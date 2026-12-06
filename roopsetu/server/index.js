@@ -11,17 +11,17 @@ import { createAuthService } from './authStore.js';
 import { createShareStore } from './shareStore.js';
 import { createAnalyticsStore } from './analyticsStore.js';
 
+const ROOT_DIR = path.resolve(import.meta.dirname, '..');
+const PUBLIC_DIST_DIR = path.join(ROOT_DIR, 'dist');
+const ADMIN_DIST_DIR = path.join(ROOT_DIR, 'admin', 'dist');
+
 try {
   if (typeof process.loadEnvFile === 'function') {
-    process.loadEnvFile();
+    process.loadEnvFile(path.join(ROOT_DIR, '.env'));
   }
 } catch {
   // .env is optional
 }
-
-const ROOT_DIR = path.resolve(import.meta.dirname, '..');
-const PUBLIC_DIST_DIR = path.join(ROOT_DIR, 'dist');
-const ADMIN_DIST_DIR = path.join(ROOT_DIR, 'admin', 'dist');
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -199,9 +199,25 @@ function buildShareMeta(share, products, siteUrl) {
 }
 
 export async function createServers(config = {}) {
-  const publicPort = Number(config.publicPort ?? process.env.PUBLIC_PORT ?? 4000);
-  const adminPort = Number(config.adminPort ?? process.env.ADMIN_PORT ?? 4001);
-  const adminHost = config.adminHost ?? process.env.ADMIN_HOST ?? '127.0.0.1';
+  const serverMode = String(
+    config.mode ??
+      process.env.SERVER_MODE ??
+      (process.env.PORT ? 'public' : 'both')
+  ).toLowerCase();
+
+  const renderPort = process.env.PORT ? Number(process.env.PORT) : null;
+  const publicPort = Number(
+    config.publicPort ?? process.env.PUBLIC_PORT ?? renderPort ?? 4000
+  );
+  const adminPort = Number(
+    config.adminPort ??
+      process.env.ADMIN_PORT ??
+      (serverMode === 'admin' && renderPort ? renderPort : 4001)
+  );
+  const adminHost =
+    config.adminHost ??
+    process.env.ADMIN_HOST ??
+    (serverMode === 'admin' && renderPort ? '0.0.0.0' : '127.0.0.1');
   const adminEmail = config.adminEmail ?? process.env.ADMIN_EMAIL ?? 'admin@roopsetu.in';
   const adminPassword =
     config.adminPassword ?? process.env.ADMIN_PASSWORD ?? 'roopsetu-admin-change-me';
@@ -648,30 +664,41 @@ export async function createServers(config = {}) {
 
   return {
     db,
+    serverMode,
     publicServer,
     adminServer,
     publicPort,
     adminPort,
     adminHost,
     async close() {
-      await new Promise((resolve) => publicServer.close(resolve));
-      await new Promise((resolve) => adminServer.close(resolve));
+      if (publicServer.listening) {
+        await new Promise((resolve) => publicServer.close(resolve));
+      }
+      if (adminServer.listening) {
+        await new Promise((resolve) => adminServer.close(resolve));
+      }
       await db.close();
     },
   };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) {
-  const { db, publicServer, adminServer, publicPort, adminPort, adminHost } =
+  const { db, serverMode, publicServer, adminServer, publicPort, adminPort, adminHost } =
     await createServers();
-  publicServer.listen(publicPort, () => {
-    console.log(
-      `RoopSetu Public Storefront running at http://localhost:${publicPort} (DB: ${db.dialect})`
-    );
-  });
-  adminServer.listen(adminPort, adminHost, () => {
-    console.log(
-      `RoopSetu Private Admin Studio running at http://${adminHost}:${adminPort} (DB: ${db.dialect})`
-    );
-  });
+
+  if (serverMode === 'both' || serverMode === 'public') {
+    publicServer.listen(publicPort, '0.0.0.0', () => {
+      console.log(
+        `RoopSetu Public Storefront running at http://0.0.0.0:${publicPort} (DB: ${db.dialect})`
+      );
+    });
+  }
+
+  if (serverMode === 'both' || serverMode === 'admin') {
+    adminServer.listen(adminPort, adminHost, () => {
+      console.log(
+        `RoopSetu Private Admin Studio running at http://${adminHost}:${adminPort} (DB: ${db.dialect})`
+      );
+    });
+  }
 }
